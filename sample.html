@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook - Movie Ticket Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #e50914;
+            --secondary: #141414;
+            --accent: #f5c518;
+            --light: #ffffff;
+            --dark: #000000;
+            --gray: #808080;
+            --light-gray: #f5f5f5;
+        }
+
+        body {
+            background-color: var(--secondary);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: rgba(20, 20, 20, 0.95);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-login {
+            background: transparent;
+            color: var(--light);
+            border: 1px solid var(--light);
+        }
+
+        .btn-signup {
+            background: var(--primary);
+            color: var(--light);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+            url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2050&q=80');
+background-size: cover;
+            background-position: center;
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: var(--light-gray);
+        }
+
+        .btn-hero {
+            background: var(--primary);
+            color: var(--light);
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+        }
+
+        /* Movies Section */
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .movie-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .movie-rating {
+            color: var(--accent);
+        }
+
+        .btn-book {
+            background: var(--primary);
+            color: var(--light);
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        /* Booking Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            margin: 5% auto;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 20px;
+            background: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .booking-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .booking-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gray);
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary);
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .step.active .step-text {
+            color: var(--light);
+        }
+
+        /* Cinema Screen */
+        .cinema-screen {
+            text-align: center;
+            margin: 30px 0;
+            padding: 10px;
+            background: linear-gradient(to bottom, #1a1a1a, #333);
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .screen-label {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .screen {
+            height: 20px;
+            background: linear-gradient(to bottom, #ccc, #fff, #ccc);
+            border-radius: 50% / 100% 100% 0 0;
+            margin: 0 auto;
+            width: 80%;
+        }
+
+        /* Seat Selection */
+        .seats-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .seat-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .seat {
+            width: 30px;
+            height: 30px;
+            background: var(--gray);
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .seat.selected {
+            background: var(--accent);
+        }
+
+        .seat.occupied {
+            background: var(--primary);
+            cursor: not-allowed;
+        }
+
+        .seat.available:hover {
+            background: #a0a0a0;
+        }
+
+        .seat.available {
+            background: #444;
+        }
+
+        .seat-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .seat-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .seat-sample {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .available-sample {
+            background: #444;
+        }
+
+        .selected-sample {
+            background: var(--accent);
+        }
+
+        .occupied-sample {
+            background: var(--primary);
+        }
+
+        /* Booking Summary */
+        .booking-summary {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .summary-total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 10px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-prev {
+            background: transparent;
+            color: var(--light);
+            border: 1px solid var(--light);
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: var(--light);
+        }
+
+        /* Footer */
+        footer {
+            background: #000;
+            padding: 40px 0 20px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--light);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            color: var(--light);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                gap: 15px;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .booking-steps {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .booking-steps::before {
+                display: none;
+            }
+
+            .step {
+                flex-direction: row;
+                gap: 15px;
+            }
+
+            .step-circle {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>Cine<span>Book</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Movies</a></li>
+                    <li><a href="#">Theaters</a></li>
+                    <li><a href="#">Offers</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <button class="btn btn-login">Login</button>
+                <button class="btn btn-signup">Sign Up</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h2>Book Your Movie Experience</h2>
+            <p>Discover the latest blockbusters and book your tickets in just a few clicks. Enjoy the magic of cinema with CineBook.</p>
+            <button class="btn btn-hero">Browse Movies</button>
+        </div>
+    </section>
+
+    <!-- Now Showing Section -->
+    <section class="container">
+        <h2 class="section-title">Now Showing</h2>
+        <div class="movies-grid" id="moviesGrid">
+            <!-- Movie cards will be generated by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Book Your Tickets</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="booking-steps">
+                    <div class="step active" id="step1">
+                        <div class="step-circle">1</div>
+                        <div class="step-text">Select Seats</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-circle">2</div>
+                        <div class="step-text">Payment</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-circle">3</div>
+                        <div class="step-text">Confirmation</div>
+                    </div>
+                </div>
+
+                <div class="step-content" id="step1Content">
+                    <h3>Choose Your Seats</h3>
+                    <div class="cinema-screen">
+                        <div class="screen-label">Screen This Way</div>
+                        <div class="screen"></div>
+                    </div>
+                    <div class="seats-container" id="seatsContainer">
+                        <!-- Seats will be generated by JavaScript -->
+                    </div>
+                    <div class="seat-info">
+                        <div class="seat-info-item">
+                            <div class="seat-sample available-sample"></div>
+                            <span>Available</span>
+                        </div>
+                        <div class="seat-info-item">
+                            <div class="seat-sample selected-sample"></div>
+                            <span>Selected</span>
+                        </div>
+                        <div class="seat-info-item">
+                            <div class="seat-sample occupied-sample"></div>
+                            <span>Occupied</span>
+                        </div>
+                    </div>
+                    <div class="booking-summary">
+                        <div class="summary-row">
+                            <span>Movie:</span>
+                            <span id="summaryMovie">Avengers: Endgame</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Date & Time:</span>
+                            <span id="summaryDateTime">Today, 7:30 PM</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Seats:</span>
+                            <span id="summarySeats">None selected</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Ticket Price:</span>
+                            <span>$12.00 x <span id="ticketCount">0</span></span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total:</span>
+                            <span id="summaryTotal">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-content" id="step2Content" style="display: none;">
+                    <h3>Payment Information</h3>
+                    <p>Payment step would go here with form fields for card details, etc.</p>
+                </div>
+
+                <div class="step-content" id="step3Content" style="display: none;">
+                    <h3>Booking Confirmation</h3>
+                    <p>Your booking has been confirmed! Details would be shown here.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-prev" id="prevStep">Previous</button>
+                <button class="btn btn-next" id="nextStep">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>About CineBook</h3>
+                    <p>CineBook is your premier destination for movie ticket bookings. We bring the magic of cinema right to your fingertips.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Movies</a></li>
+                        <li><a href="#">Theaters</a></li>
+                        <li><a href="#">Offers</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Cinema Street, City</li>
+                        <li><i class="fas fa-phone"></i> +1 234 567 8900</li>
+                        <li><i class="fas fa-envelope"></i> info@cinebook.com</li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Newsletter</h3>
+                    <p>Subscribe to our newsletter for the latest movie updates and special offers.</p>
+                    <form>
+                        <input type="email" placeholder="Your email" style="padding: 10px; width: 100%; margin-bottom: 10px; border-radius: 4px; border: none;">
+                        <button type="submit" class="btn btn-signup" style="width: 100%;">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 CineBook. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Movie Data
+        const movies = [
+            {
+                id: 1,
+                title: "Avatar: The Way of Water",
+                genre: "Sci-Fi, Adventure",
+                duration: "3h 12m",
+                rating: 4.5,
+                poster: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1213&q=80"
+            },
+            {
+                id: 2,
+                title: "John Wick: Chapter 4",
+                genre: "Action, Thriller",
+                duration: "2h 49m",
+                rating: 4.7,
+                poster: "https://images.unsplash.com/photo-1594909122845-11baa439b7bf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 3,
+                title: "The Super Mario Bros. Movie",
+                genre: "Animation, Adventure",
+                duration: "1h 32m",
+                rating: 4.2,
+                poster: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1194&q=80"
+            },
+            {
+                id: 4,
+                title: "Oppenheimer",
+                genre: "Biography, Drama",
+                duration: "3h 00m",
+                rating: 4.8,
+                poster: "https://images.unsplash.com/photo-1489599809505-7c6f0e6275c9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            },
+            {
+                id: 5,
+                title: "Barbie",
+                genre: "Comedy, Adventure",
+                duration: "1h 54m",
+                rating: 4.3,
+                poster: "https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+            },
+            {
+                id: 6,
+                title: "Mission: Impossible 7",
+                genre: "Action, Adventure",
+                duration: "2h 43m",
+                rating: 4.6,
+                poster: "https://images.unsplash.com/photo-1595769816263-9b910be24d5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1179&q=80"
+            }
+        ];
+
+        // DOM Elements
+        const moviesGrid = document.getElementById('moviesGrid');
+        const bookingModal = document.getElementById('bookingModal');
+        const closeModal = document.getElementById('closeModal');
+        const seatsContainer = document.getElementById('seatsContainer');
+        const nextStep = document.getElementById('nextStep');
+        const prevStep = document.getElementById('prevStep');
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step1Content = document.getElementById('step1Content');
+        const step2Content = document.getElementById('step2Content');
+        const step3Content = document.getElementById('step3Content');
+        const summaryMovie = document.getElementById('summaryMovie');
+        const summarySeats = document.getElementById('summarySeats');
+        const summaryTotal = document.getElementById('summaryTotal');
+        const ticketCount = document.getElementById('ticketCount');
+
+        // Current Booking State
+        let currentStep = 1;
+        let selectedMovie = null;
+        let selectedSeats = [];
+        const ticketPrice = 12.00;
+
+        // Generate Movie Cards
+        function generateMovieCards() {
+            moviesGrid.innerHTML = '';
+            movies.forEach(movie => {
+                const movieCard = document.createElement('div');
+                movieCard.className = 'movie-card';
+                movieCard.innerHTML = `
+                    <img src="${movie.poster}" alt="${movie.title}" class="movie-poster">
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <div class="movie-meta">
+                            <span>${movie.genre}</span>
+                            <span>${movie.duration}</span>
+                        </div>
+                        <div class="movie-meta">
+                            <span class="movie-rating">
+                                <i class="fas fa-star"></i> ${movie.rating}/5
+                            </span>
+                        </div>
+                        <button class="btn btn-book" data-id="${movie.id}">Book Tickets</button>
+                    </div>
+                `;
+                moviesGrid.appendChild(movieCard);
+            });
+
+            // Add event listeners to book buttons
+            document.querySelectorAll('.btn-book').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const movieId = parseInt(e.target.getAttribute('data-id'));
+                    selectedMovie = movies.find(movie => movie.id === movieId);
+                    openBookingModal();
+                });
+            });
+        }
+
+        // Generate Cinema Seats
+        function generateSeats() {
+            seatsContainer.innerHTML = '';
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const seatsPerRow = 8;
+            
+            rows.forEach(row => {
+                const seatRow = document.createElement('div');
+                seatRow.className = 'seat-row';
+                
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    const seat = document.createElement('div');
+                    const seatId = `${row}${i}`;
+                    
+                    // Randomly mark some seats as occupied for demo
+                    const isOccupied = Math.random() > 0.7;
+                    
+                    seat.className = `seat ${isOccupied ? 'occupied' : 'available'}`;
+                    seat.setAttribute('data-seat', seatId);
+                    
+                    if (!isOccupied) {
+                        seat.addEventListener('click', toggleSeatSelection);
+                    }
+                    
+                    seatRow.appendChild(seat);
+                }
+                
+                seatsContainer.appendChild(seatRow);
+            });
+        }
+
+        // Toggle Seat Selection
+        function toggleSeatSelection(e) {
+            const seat = e.target;
+            const seatId = seat.getAttribute('data-seat');
+            
+            if (seat.classList.contains('selected')) {
+                seat.classList.remove('selected');
+                seat.classList.add('available');
+                selectedSeats = selectedSeats.filter(s => s !== seatId);
+            } else {
+                seat.classList.remove('available');
+                seat.classList.add('selected');
+                selectedSeats.push(seatId);
+            }
+            
+            updateBookingSummary();
+        }
+
+        // Update Booking Summary
+        function updateBookingSummary() {
+            if (selectedMovie) {
+                summaryMovie.textContent = selectedMovie.title;
+            }
+            
+            summarySeats.textContent = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None selected';
+            ticketCount.textContent = selectedSeats.length;
+            
+            const total = selectedSeats.length * ticketPrice;
+            summaryTotal.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Open Booking Modal
+        function openBookingModal() {
+            bookingModal.style.display = 'block';
+            currentStep = 1;
+            updateStepDisplay();
+            generateSeats();
+            updateBookingSummary();
+        }
+
+        // Close Booking Modal
+        function closeBookingModal() {
+            bookingModal.style.display = 'none';
+            selectedSeats = [];
+        }
+
+        // Navigate to Next Step
+        function goToNextStep() {
+            if (currentStep < 3) {
+                currentStep++;
+                updateStepDisplay();
+            }
+        }
+
+        // Navigate to Previous Step
+        function goToPrevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        }
+
+        // Update Step Display
+        function updateStepDisplay() {
+            // Update step indicators
+            step1.classList.toggle('active', currentStep === 1);
+            step2.classList.toggle('active', currentStep === 2);
+            step3.classList.toggle('active', currentStep === 3);
+            
+            // Update step content visibility
+            step1Content.style.display = currentStep === 1 ? 'block' : 'none';
+            step2Content.style.display = currentStep === 2 ? 'block' : 'none';
+            step3Content.style.display = currentStep === 3 ? 'block' : 'none';
+            
+            // Update button text on final step
+            if (currentStep === 3) {
+                nextStep.textContent = 'Confirm Booking';
+            } else {
+                nextStep.textContent = 'Next';
+            }
+            
+            // Show/hide previous button
+            prevStep.style.display = currentStep === 1 ? 'none' : 'block';
+        }
+
+        // Event Listeners
+        closeModal.addEventListener('click', closeBookingModal);
+        nextStep.addEventListener('click', goToNextStep);
+        prevStep.addEventListener('click', goToPrevStep);
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) =>
+         {
+            if (e.target === bookingModal) {
+                closeBookingModal();
+            }
+        });
+
+        // Initialize the page
+        generateMovieCards();
+    </script>
+</body>
+</html>
